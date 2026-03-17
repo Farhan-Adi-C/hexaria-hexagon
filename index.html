@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Hexaria - Hexagon Grid</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #242424;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: white;
+      padding: 40px;
+    }
+
+    h1 { margin-bottom: 30px; color: #a78bfa; }
+
+    #hex-grid { position: relative; }
+
+   
+
+    .hex-outer {
+      position: absolute;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: rgba(255,255,255,0.3); /* warna border */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .hex-inner {
+      /* Ukuran dikurangi 2x tebal border (misal border 2px → kurangi 4px) */
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: #3a3a5c;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+     .hex-inner:hover {
+      background: #6c5dd3;
+    }
+
+    .hex-inner span {
+      font-size: 9px;
+      opacity: 0.8;
+      color: white;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 50px;
+        border: 2px solid white;
+        width: 1500px;
+        height: 800px;
+    }
+  </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>⬡ Hexaria Grid</h1>
+        <div id="hex-grid"></div>
+    </div>
+
+<script>
+  const COLS = 10;
+  const ROWS = 8;
+
+  const HEX_H = 70;
+  const HEX_W = 70 ;
+  const BORDER = 1; // tebal border dalam px
+
+  const ROW_STEP = HEX_H * 0.75;
+  const COL_STEP = HEX_W;
+
+  function createHexGrid() {
+    const grid = document.getElementById('hex-grid');
+
+    const totalWidth  = COL_STEP * COLS;
+    const totalHeight = ROW_STEP * ROWS ;
+
+    grid.style.width  = totalWidth  + 'px';
+    grid.style.height = totalHeight + 'px';
+
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+
+        const offsetX = (row % 2 === 1) ? COL_STEP * 0.5 : 0;
+        const x = col * COL_STEP + offsetX;
+        const y = row * ROW_STEP;
+
+        // DIV LUAR — ukuran penuh, warna border
+        const outer = document.createElement('div');
+        outer.classList.add('hex-outer');
+        outer.style.width  = HEX_W + 'px';
+        outer.style.height = HEX_H + 'px';
+        outer.style.left   = x + 'px';
+        outer.style.top    = y + 'px';
+
+        // DIV DALAM — lebih kecil (dikurangi 2x BORDER di tiap sisi)
+        const inner = document.createElement('div');
+        inner.classList.add('hex-inner');
+        inner.style.width  = (HEX_W - BORDER * 2) + 'px';
+        inner.style.height = (HEX_H - BORDER * 2) + 'px';
+
+        inner.innerHTML = `<span>${col},${row}</span>`;
+
+        outer.dataset.col = col;
+        outer.dataset.row = row;
+
+        outer.addEventListener('mousemove', () => {
+          inner.style.background = '#e74c3c';
+        });
+        outer.addEventListener('mouseleave', () => {
+          inner.style.background = '#3a3a5c';
+        });
+
+        outer.append(inner);
+        
+        grid.append(outer);
+      }
+    }
+  }
+
+  createHexGrid();
+</script>
+</body>
+</html>
